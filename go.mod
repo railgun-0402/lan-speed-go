@@ -1,0 +1,1 @@
+module lan-speed-golang

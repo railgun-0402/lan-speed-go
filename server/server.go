@@ -5,8 +5,7 @@ import (
 	"net/http"
 )
 
-// download size(MB)
-const dataSizeMB = 10
+const dataSizeMB = 10 // データサイズ（MB）
 
 func main() {
 	// Download

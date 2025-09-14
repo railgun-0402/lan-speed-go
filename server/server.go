@@ -5,16 +5,34 @@ import (
 	"net/http"
 )
 
+// download size(MB)
+const dataSizeMB = 10
+
 func main() {
 	// Download
 	http.HandleFunc("/download", func(w http.ResponseWriter, r *http.Request) {
-		data := make([]byte, 10*1024*1024) // 10MB
+		data := make([]byte, dataSizeMB*1024*1024) // 10MB
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.WriteHeader(http.StatusOK)
 		w.Write(data)
+		fmt.Printf("Sent %d MB of data to client\n", dataSizeMB)
 	})
 
 	// Upload
 	http.HandleFunc("/upload", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Printf("Received %d bytes\n", r.ContentLength)
+		// Post以外NG
+		if r.Method != http.MethodPost {
+			http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+			return
+		}
+		data := make([]byte, r.ContentLength)
+		_, err := r.Body.Read(data)
+		if err != nil {
+			http.Error(w, "Failed to read data", http.StatusInternalServerError)
+			return
+		}
+
+		fmt.Printf("Received %d bytes from client\n", r.ContentLength)
 		w.WriteHeader(http.StatusOK)
 	})
 
